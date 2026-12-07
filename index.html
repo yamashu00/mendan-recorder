@@ -184,6 +184,23 @@
       line-height: 1.8;
     }
 
+    .folder-link {
+      display: block;
+      margin-bottom: 30px;
+      padding: 14px;
+      border: 1.5px solid var(--color-border);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--color-text);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .folder-link:hover {
+      background: var(--color-gray-bg);
+    }
+
     .progress-title {
       font-size: 18px;
       font-weight: 700;
@@ -457,6 +474,7 @@
     </div>
 
     <div id="mainView" class="hidden">
+      <a class="folder-link" href="https://drive.google.com/drive/folders/1vVXTHrajBlyHTrfXsjY87R0Ry_CZlLBp" target="_blank" rel="noopener">📁 録音データの保存フォルダを開く（Googleドライブ）</a>
       <div id="restoreBanner" class="hidden" style="border:1.5px solid #000; background:#FFFDE7; padding:18px; margin-bottom:30px; font-size:12px; letter-spacing:0.02em;">
         <p style="margin:0 0 14px; font-weight:700;">未保存の録音データが見つかりました</p>
         <div class="button-group" style="margin:0;">

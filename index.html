@@ -177,10 +177,128 @@
 
     #status {
       margin-top: 40px;
-      font-size: 11px;
+      font-size: 13px;
       text-align: center;
       color: var(--color-text-sub);
       letter-spacing: 0.05em;
+      line-height: 1.8;
+    }
+
+    .progress-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 24px;
+      text-align: center;
+    }
+
+    .progress-steps {
+      list-style: none;
+      margin: 0 0 24px;
+      padding: 0;
+    }
+
+    .progress-steps li {
+      padding: 12px 0 12px 36px;
+      position: relative;
+      font-size: 15px;
+      color: #BBB;
+      border-bottom: 1px solid #EEE;
+    }
+
+    .progress-steps li::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      margin-top: -10px;
+      border: 1.5px solid #DDD;
+      border-radius: 50%;
+      font-size: 12px;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .progress-steps li.active {
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .progress-steps li.active::before {
+      border-color: var(--color-text);
+      border-top-color: transparent;
+      animation: spin 0.9s linear infinite;
+    }
+
+    .progress-steps li.done {
+      color: var(--color-text);
+    }
+
+    .progress-steps li.done::before {
+      content: '✓';
+      background: var(--color-text);
+      border-color: var(--color-text);
+      color: #FFF;
+    }
+
+    .progress-steps li.error {
+      color: #C62828;
+      font-weight: 700;
+    }
+
+    .progress-steps li.error::before {
+      content: '×';
+      background: #C62828;
+      border-color: #C62828;
+      color: #FFF;
+    }
+
+    .progress-detail {
+      font-weight: 400;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-note {
+      font-size: 14px;
+      line-height: 1.8;
+      text-align: center;
+      margin: 0 0 24px;
+      padding: 14px;
+      background: #FFFDE7;
+      border: 1.5px solid #000;
+    }
+
+    .progress-note.ok {
+      background: #E8F5E9;
+    }
+
+    .progress-note.ng {
+      background: #FFEBEE;
+    }
+
+    .progress-file {
+      font-size: 12px;
+      color: var(--color-text-sub);
+      text-align: center;
+      word-break: break-all;
+      margin: -12px 0 24px;
+    }
+
+    #progressActions button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #progressActions .sub {
+      background: var(--color-bg);
+      padding: 12px;
+      font-size: 13px;
     }
 
     .recording-state {
@@ -396,6 +514,26 @@
     </div>
 
     <div id="status"></div>
+  </div>
+
+  <div id="progressModal" class="hidden">
+    <div class="modal-overlay"></div>
+    <div class="modal-box">
+      <p class="progress-title" id="progressTitle">保存しています</p>
+      <ol class="progress-steps">
+        <li id="stepConvert">音声を変換</li>
+        <li id="stepUpload">Googleドライブに送信</li>
+        <li id="stepDone">保存完了</li>
+      </ol>
+      <p class="progress-note" id="progressNote">画面を閉じずにお待ちください</p>
+      <p class="progress-file" id="progressFile"></p>
+      <div id="progressActions" class="hidden">
+        <button id="progressNextBtn">次の面談へ</button>
+        <button id="progressRetryBtn">もう一度送信する</button>
+        <button id="progressDownloadBtn" class="sub">録音を端末にダウンロード</button>
+        <button id="progressCloseBtn" class="sub">閉じる</button>
+      </div>
+    </div>
   </div>
 
   <div id="recordModal" class="hidden">
@@ -667,7 +805,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const ids = ['loginView', 'mainView', 'emailInput', 'otpRequestBtn', 'otpSection', 'otpInput', 'verifyBtn', 'categorySelect', 'categoryDetailGroup', 'categoryDetail', 'modeSelect', 'studentList', 'addStudentBtn', 'staffSelect', 'filenamePreview', 'recordButton', 'stopButton', 'saveButton', 'status', 'audioPlayback', 'recordModal', 'modalStaffName', 'modalStudentLines','modalCancelBtn', 'modalStartBtn', 'restoreBanner', 'restoreBtn', 'discardBtn', 'bannerDownloadBtn', 'downloadButton'];
+      const ids = ['loginView', 'mainView', 'emailInput', 'otpRequestBtn', 'otpSection', 'otpInput', 'verifyBtn', 'categorySelect', 'categoryDetailGroup', 'categoryDetail', 'modeSelect', 'studentList', 'addStudentBtn', 'staffSelect', 'filenamePreview', 'recordButton', 'stopButton', 'saveButton', 'status', 'audioPlayback', 'recordModal', 'modalStaffName', 'modalStudentLines','modalCancelBtn', 'modalStartBtn', 'restoreBanner', 'restoreBtn', 'discardBtn', 'bannerDownloadBtn', 'downloadButton', 'progressModal', 'progressTitle', 'progressNote', 'progressFile', 'progressActions', 'progressNextBtn', 'progressRetryBtn', 'progressDownloadBtn', 'progressCloseBtn'];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) els[id] = el;
@@ -684,6 +822,10 @@
       if (els.discardBtn)      els.discardBtn.onclick      = discardRecording;
       if (els.bannerDownloadBtn) els.bannerDownloadBtn.onclick = downloadRecording;
       if (els.downloadButton)  els.downloadButton.onclick  = downloadRecording;
+      if (els.progressNextBtn)     els.progressNextBtn.onclick     = startNextInterview;
+      if (els.progressRetryBtn)    els.progressRetryBtn.onclick    = uploadAudio;
+      if (els.progressDownloadBtn) els.progressDownloadBtn.onclick = downloadRecording;
+      if (els.progressCloseBtn)    els.progressCloseBtn.onclick    = () => els.progressModal.classList.add('hidden');
       if (els.categorySelect) els.categorySelect.onchange = onCategoryChange;
       if (els.categoryDetail) els.categoryDetail.oninput = updatePreview;
       if (els.modeSelect) els.modeSelect.onchange = onModeChange;
@@ -868,20 +1010,78 @@
         };
         mediaRecorder.start();
         els.recordButton.classList.add('recording-state');
-        els.recordButton.textContent = 'REC...';
         els.recordButton.disabled = true;
         els.stopButton.disabled = false;
-        updateStatus("RECORDING...");
+        startRecordTimer();
+        updateStatus("録音中です。終わったら「停止」を押してください");
       } catch (e) {
         alert("マイクの使用を許可してください");
       }
     }
 
+    // 録音ボタンに経過時間を出す
+    let recordTimer = null;
+    function startRecordTimer() {
+      const startedAt = Date.now();
+      const tick = () => {
+        const sec = Math.floor((Date.now() - startedAt) / 1000);
+        els.recordButton.textContent = `録音中 ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+      };
+      tick();
+      recordTimer = setInterval(tick, 1000);
+    }
+
     function stopRecording() {
+      clearInterval(recordTimer);
       if (mediaRecorder) mediaRecorder.stop();
       if (stream) stream.getTracks().forEach(t => t.stop());
       els.stopButton.disabled = true;
-      updateStatus("STOPPED");
+      updateStatus("録音を停止しました。下の「保存して送信」を押してください（まだ保存されていません）");
+    }
+
+    // 保存の進み具合を画面いっぱいに表示する
+    // state: 'convert' | 'upload' | 'done' | 'error'
+    function showProgress(state, opts = {}) {
+      const steps = ['stepConvert', 'stepUpload', 'stepDone'].map(id => document.getElementById(id));
+      const labels = ['音声を変換', 'Googleドライブに送信', '保存完了'];
+      const current = { convert: 0, upload: 1, done: 2 }[state];
+      const failedAt = state === 'error' ? (opts.failedStep || 0) : -1;
+      steps.forEach((li, i) => {
+        li.className = '';
+        li.textContent = labels[i];
+        if (state === 'done' || i < current || (failedAt > i)) li.classList.add('done');
+        else if (i === current) li.classList.add('active');
+        else if (i === failedAt) li.classList.add('error');
+      });
+      if (opts.detail && steps[current]) {
+        const span = document.createElement('span');
+        span.className = 'progress-detail';
+        span.textContent = opts.detail;
+        steps[current].appendChild(span);
+      }
+
+      const finished = state === 'done' || state === 'error';
+      els.progressTitle.textContent = state === 'done' ? '保存が完了しました' : state === 'error' ? '保存できませんでした' : '保存しています…';
+      els.progressNote.className = 'progress-note' + (state === 'done' ? ' ok' : state === 'error' ? ' ng' : '');
+      els.progressNote.textContent =
+        state === 'done'  ? 'この画面は閉じて大丈夫です。文字起こしは夜間に自動で行われます。' :
+        state === 'error' ? `${opts.message}\n録音データはこの端末に残っています。` :
+                            '画面を閉じたり、スリープさせたりしないでください。長い面談だと1〜2分かかります。';
+      els.progressNote.style.whiteSpace = 'pre-line';
+      els.progressFile.textContent = opts.fileName ? `ファイル名：${opts.fileName}` : '';
+      els.progressActions.classList.toggle('hidden', !finished);
+      els.progressNextBtn.classList.toggle('hidden', state !== 'done');
+      els.progressRetryBtn.classList.toggle('hidden', state !== 'error');
+      els.progressDownloadBtn.classList.toggle('hidden', state !== 'error');
+      els.progressCloseBtn.classList.toggle('hidden', state !== 'error');
+      els.progressModal.classList.remove('hidden');
+    }
+
+    // 保存完了後：区分・スタッフは残し、学生だけ空にする
+    function startNextInterview() {
+      els.progressModal.classList.add('hidden');
+      renderStudentRows([]);
+      updateStatus("次の面談の学生を選んで「録音開始」を押してください");
     }
 
     // 話し声用の設定：60分でも約14MB（GASの受け取り上限 約50MB・Geminiの上限 20MB に収まる）
@@ -892,15 +1092,18 @@
       const fname = updatePreview().replace('.mp3', '');
       if (!fname) return alert(validateStudents() || "区分・学生・スタッフを選択してください");
       els.saveButton.disabled = true;
+      let step = 0;
       try {
-        updateStatus("CONVERTING...");
+        updateStatus("保存しています…");
+        showProgress('convert');
         const mp3Blob = await encodeToMp3(originalBlob);
         const audioDataUrl = await blobToDataUrl(mp3Blob);
         const sizeMb = audioDataUrl.length / 1024 / 1024;
         if (sizeMb > MAX_UPLOAD_MB) {
           throw new Error(`録音が大きすぎて送信できません（${sizeMb.toFixed(1)}MB）。「録音を端末にダウンロード」で保存してください`);
         }
-        updateStatus(`SAVING... (${(mp3Blob.size / 1024 / 1024).toFixed(1)}MB)`);
+        step = 1;
+        showProgress('upload', { detail: `${(mp3Blob.size / 1024 / 1024).toFixed(1)}MB` });
         const res = await callGas({
           audioDataUrl,
           baseFileName: fname,
@@ -914,9 +1117,12 @@
         originalBlob = null;
         await idbClear().catch(() => {});
         els.downloadButton.classList.add('hidden');
-        updateStatus("COMPLETED ✓");
+        updateStatus("保存が完了しました ✓");
+        showProgress('done', { fileName: res.fileName });
       } catch (e) {
-        updateStatus("ERROR: " + (e.message || e) + " ／ 録音データは残っています");
+        const message = String(e.message || e);
+        updateStatus("保存できませんでした：" + message + " ／ 録音データは残っています");
+        showProgress('error', { failedStep: step, message });
         els.saveButton.disabled = false;
         els.downloadButton.classList.remove('hidden');
       }
@@ -977,7 +1183,7 @@
         if (mp3.length > 0) mp3Data.push(mp3);
         // 長い録音で画面が固まらないよう、ときどき処理を譲る
         if (i % (size * 500) === 0) {
-          updateStatus(`CONVERTING... ${Math.floor(i / mono.length * 100)}%`);
+          showProgress('convert', { detail: `${Math.floor(i / mono.length * 100)}%` });
           await new Promise(r => setTimeout(r, 0));
         }
       }
